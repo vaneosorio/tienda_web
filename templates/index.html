@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Tienda MongoDB</title>
+  <style>
+    body {
+      font-family: Arial;
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+
+    h1 {
+      color: #13AA52;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    th {
+      background: #13AA52;
+      color: white;
+      padding: 10px;
+      text-align: left;
+    }
+
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #ddd;
+    }
+
+    tr:hover {
+      background: #f0fdf4;
+    }
+
+    .badge-true {
+      background: #dcfce7;
+      color: #166534;
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+
+    .badge-false {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Tienda — Productos MongoDB</h1>
+
+  <p id="contador">Cargando...</p>
+
+  <h2>Agregar producto</h2>
+
+<div>
+    <input id="inp-nombre" placeholder="Nombre">
+    <input id="inp-precio" placeholder="Precio" type="number">
+    <input id="inp-cat" placeholder="Categoría">
+
+    <button onclick="agregarProducto()">
+        Agregar
+    </button>
+</div>
+
+  <table>
+
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Precio</th>
+        <th>Marca</th>
+        <th>Categoría</th>
+        <th>Stock</th>
+        <th>Activo</th>
+      </tr>
+    </thead>
+
+    <tbody id="tabla-body"></tbody>
+
+  </table>
+
+  <script>
+
+    // fetch() llama a la API y recibe el JSON
+    fetch("/api/productos")
+      .then(respuesta => respuesta.json()) // convertir a objeto JS
+      .then(productos => {
+
+        // Actualizar el contador
+        document.getElementById("contador").textContent =
+          `Total: ${productos.length} productos`;
+
+        // Llenar la tabla con los productos
+        const tbody = document.getElementById("tabla-body");
+
+        productos.forEach(p => {
+
+          const fila = document.createElement("tr");
+
+          fila.innerHTML = `
+            <td>${p.nombre}</td>
+            <td>$ ${p.precio.toLocaleString()}</td>
+            <td>${p.marca || '-'}</td>
+            <td>${p.categoria || '-'}</td>
+            <td>${p.stock || 0}</td>
+            <td>
+              <span class='badge-${p.activo}'>
+                ${p.activo ? 'Activo' : 'Inactivo'}
+              </span>
+            </td>
+          `;
+          
+
+          tbody.appendChild(fila);
+
+        });
+
+      })
+      .catch(err => console.error("Error:", err));
+
+      function agregarProducto() {
+
+    const body = {
+        nombre: document.getElementById("inp-nombre").value,
+        precio: parseInt(document.getElementById("inp-precio").value),
+        categoria: document.getElementById("inp-cat").value,
+        activo: true
+    };
+
+    fetch("/api/productos", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(body)
+    })
+
+    .then(r => r.json())
+
+    .then(data => {
+
+        alert("Producto creado con id: " + data.id);
+
+        location.reload();
+
+    });
+
+}
+
+  </script>
+
+</body>
+</html>
